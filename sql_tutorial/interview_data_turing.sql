@@ -1,9 +1,11 @@
--- Active: 1754303878390@@127.0.0.1@5433@postgres@public
+-- Active: 1754303878390@@127.0.0.1@5433@salesdb@inventory_monitoring
 -- =====================================================
 -- DATABASE
 -- =====================================================
 
 CREATE DATABASE techflow;
+
+USE techflow;
 
 -- Connect to the database before running the rest:
 -- \c techflow
@@ -371,3 +373,6 @@ INSERT INTO order_items VALUES
 (56, 1038, 13, 15, 9.99, 12),
 (57, 1039, 7, 10, 39.99, 12),
 (58, 1040, 8, 25, 99.99, 12);
+
+
+SELECT * FROM customers;

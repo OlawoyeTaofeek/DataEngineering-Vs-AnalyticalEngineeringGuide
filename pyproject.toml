@@ -18,6 +18,7 @@ dependencies = [
     "dbt-core>=1.12.6",
     "dbt-databricks>=1.13.0",
     "dbt-snowflake>=1.12.5",
+    "dlt[duckdb]>=1.32.0",
     "holidays>=0.108",
     "jupysql>=0.11.1",
     "minio>=7.2.20",
@@ -39,3 +40,8 @@ snowflake-lesson = "snowflake_lesson:main"
 [build-system]
 requires = ["uv_build>=0.12.1,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.workspace]
+members = [
+    "lakehouse_intelligence_platform",
+]

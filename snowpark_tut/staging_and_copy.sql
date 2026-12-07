@@ -1,0 +1,2 @@
+-- Create a stage: and Whats a stage
+-- A stage: 
