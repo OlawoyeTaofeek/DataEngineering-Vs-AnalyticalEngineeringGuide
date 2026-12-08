@@ -18,13 +18,17 @@ dependencies = [
     "dbt-core>=1.12.6",
     "dbt-databricks>=1.13.0",
     "dbt-snowflake>=1.12.5",
-    "dlt[duckdb]>=1.32.0",
+    "dlt[duckdb,hub]>=1.32.0",
     "holidays>=0.108",
+    "ibis-framework>=12.0.0",
+    "ipykernel>=7.4.0",
     "jupysql>=0.11.1",
+    "marimo>=0.25.1",
     "minio>=7.2.20",
     "pandas>=3.1.0",
     "psycopg2-binary>=2.9.13",
     "pyarrow>=26.0.0",
+    "pymysql>=1.2.4",
     "python-dotenv>=1.2.4",
     "snowflake>=1.14.0",
     "snowflake-connector-python[secure-local-storage]>=4.8.1",
@@ -45,3 +49,7 @@ build-backend = "uv_build"
 members = [
     "lakehouse_intelligence_platform",
 ]
+
+
+[tool.uv]
+required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]

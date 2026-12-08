@@ -401,16 +401,179 @@ FROM orders;
 /*
 date_trunc(unit, timestamp) rounds a timestamp down to the start of a unit. It is the usual way to group by month, 
 week, or day.
+
+Units: microseconds, milliseconds, second, minute, hour, day, week, month, quarter, year, decade, century, millennium.
 */
 
+SELECT 
+    order_date,
+    date_trunc('microseconds', order_date) AS microsecond_start,
+    date_trunc('milliseconds', order_date) AS millisecond_start,
+    date_trunc('second', order_date) AS second_start,
+    date_trunc('minute', order_date) AS minute_start,
+    date_trunc('hour', order_date) AS hour_start,
+    date_trunc('day', order_date) AS day_start,
+    date_trunc('week', order_date) AS week_start,
+    date_trunc('month', order_date) AS month_start,
+    date_trunc('quarter', order_date) AS quarter_start,
+    date_trunc('year', order_date) AS year_start
+FROM orders;
+
+-- CAST('2025-06-12' AS DATE)
+SELECT date_trunc('month', '2023-06-15'::date) AS month_start,
+       date_trunc('quarter', '2023-06-15'::date) AS quarter_start,
+       date_trunc('year', '2023-06-15'::date) AS year_start;
+
+-- Monthly revenue
+SELECT date_trunc('month', o.order_date) AS month_start,
+       SUM(oi.quantity * oi.unit_price) AS monthly_revenue
+FROM orders as o
+JOIN order_items as oi
+   USING(order_id)
+GROUP BY 1
+ORDER BY 1;
+
+SELECT *
+FROM order_items;
+
+-- Date Arithmetic: DATEADD, DATEDIFF, TIMESTAMPADD, TIMESTAMPDIFF, INTERVAL, AGE
+SELECT 
+    current_date AS today,
+    current_date + INTERVAL '7 DAYS' as in_one_Week_time,
+    CURRENT_DATE + INTERVAL '1 MONTH' as in_one_month_time,
+    CURRENT_DATE + INTERVAL '1 YEAR' as in_one_year_time,
+    NOW() + INTERVAL '1 HOUR 30 MINUTES' as in_one_hour_30_minute_time;
+
+SELECT MIN(order_date) AS earliest_order_date,
+       MAX(order_date) AS latest_order_date
+       --DATEDIFF(DAY, MIN(order_date), MAX(order_date)) AS days_between_earliest_and_latest
+FROM orders;
+
+-- Find all orders in the last 30 days
+SELECT *
+FROM orders
+WHERE order_date >= '2022-11-15'::DATE  - INTERVAL '30 DAYS';
+
+SELECT '2022-11-15'::DATE  + INTERVAL '3 YEARS';
+
+SELECT
+    DATE '2026-12-31' - DATE '2026-12-01'                     AS days_diff,        -- 30 (integer)
+    TIMESTAMP '2026-12-07 17:00' - TIMESTAMP '2026-12-07 09:30' AS time_diff;      -- 07:30:00 (interval)
+
+-- DATEDIFF(part, min_date(actual_date), date(recent_date)): No DATEDIFF in Postgres, but you can use subtraction to get the difference between two dates or timestamps. 
+-- The result will be an interval, which you can then extract parts from if needed.
+
+SELECT 
+    order_date, 
+    order_date + interval '7 days' AS one_Week_later,
+    CURRENT_DATE - order_date::date AS days_since_order
+FROM orders;
 
 
 
+-- DATEADD
 
 
+SELECT 12 * INTERVAL '1 day' AS twelve_days_interval;\
+
+SELECT EXTRACT(DAY FROM (NOW() - order_date)) AS whole_days
+FROM orders;
+
+/*
+Formatting: TO_CHAR
+
+TO_CHAR(value, format) converts a date to text. Common patterns:
+*/
+
+SELECT 
+  order_date,
+  TO_CHAR(order_date, 'DD Mon YYYY') AS formatted_date  -- 08 Dec 2026
+FROM orders;
+
+SELECT
+    order_date,
+    TO_CHAR(order_date, 'YYYY-MM-DD')           AS iso_date,
+    TO_CHAR(order_date, 'DD Mon YYYY')          AS readable,
+    TO_CHAR(order_date, 'Day, Month DD, YYYY')  AS long_form,
+    TO_CHAR(order_date, 'HH12:MI AM')           AS time_12h,
+    TO_CHAR(order_date, 'YYYY-"Q"Q')            AS year_quarter
+FROM orders;
+
+SELECT
+    MAKE_DATE(2026, 12, 7)                       AS d,
+    MAKE_TIMESTAMP(2026, 12, 7, 15, 43, 0)       AS ts,
+    MAKE_INTERVAL(days => 7, hours => 2)         AS iv;
+  
+-- Timezone
+SELECT 
+    order_date,
+    order_date AT TIME ZONE 'UTC' AS utc_time,
+    order_date at time zone 'Africa/Lagos' AS lagos_time,
+    order_date at time zone 'America/New_York' AS new_york_time
+FROM orders;
+
+SELECT *
+FROM generate_series('2022-01-01'::DATE,  '2022-12-31'::DATE, INTERVAL '1 DAY') AS number_series;
+
+SELECT *
+FROM generate_series('2022-01-01'::DATE,  '2022-12-31'::DATE, INTERVAL '1 DAY') AS date_series
+JOIN orders as o
+   on date_series = o.order_date::DATE
+ORDER BY date_series;
+
+-- STRING FUNCTIONS
+
+CREATE TABLE new_customers (
+    id          SERIAL PRIMARY KEY,
+    first_name  VARCHAR(50),
+    last_name   VARCHAR(50),
+    email       VARCHAR(100),
+    phone       VARCHAR(20),
+    city        VARCHAR(50)
+);
+
+INSERT INTO new_customers (first_name, last_name, email, phone, city) VALUES
+('  ada ',     'OKAFOR',   'ADA.okafor@example.com', '0803-123-4567', 'Lagos'),
+('chinedu',    'eze',      'chinedu@example.com',    '0901 987 6543', 'Abuja'),
+('mary-jane',  'o''neil',  'mj@example.com',         NULL,            'Port Harcourt'),
+('tunde',      NULL,       'tunde@example.com',      '0700-555-0000', 'Ibadan');
+
+SELECT * FROM new_customers;
+
+-- LENGTH
+SELECT
+    first_name, 
+    LENGTH(first_name) as chars,
+    CHAR_LENGTH(first_name) as char_alias,
+    OCTET_LENGTH(first_name) as bytes
+FROM new_customers;
+
+SELECT LENGTH(NULL);
+
+-- Changing case: UPPER, LOWER, INITCAP, mary-jane: Mary-Jane
+SELECT
+    UPPER(last_name)       AS upper_name,    -- 'OKAFOR'
+    LOWER(email)           AS lower_email,   -- 'ada.okafor@example.com'
+    INITCAP(first_name)    AS title_name     -- 'Mary-Jane'
+FROM new_customers;
+
+-- INITCAP capitalizes each word, and it treats hyphens and spaces as word boundaries. 
+  -- For o'neil it returns O'Neil.
 
 
+-- FUNCTION_NAME(column/value)
 
+-- TRIMMING: TRIM, LTRIM, RTRIM
 
+select  
+    '[' || TRIM(first_name) || ']' as both_side,
+    '[' || LTRIM(first_name) || ']' as left_only,
+    '[' || RTRIM(first_name) || ']' right_only,
+    TRIM(BOTH 'x' from 'xxhixx') AS CUSTOM_CHARS
+from new_customers;
 
+-- || : Concate  fisrt_name || ' ' || last_name
 
+SELECT 
+   TRIM(first_name) || ' ' || TRIM(last_name)
+from new_customers;
