@@ -577,3 +577,86 @@ from new_customers;
 SELECT 
    TRIM(first_name) || ' ' || TRIM(last_name)
 from new_customers;
+
+SELECT 
+   CONCAT(INITCAP(TRIM(first_name)), ' ', INITCAP(TRIM(last_name))) as full_name,
+   CONCAT_WS(' ', INITCAP(TRIM(first_name)), INITCAP(TRIM(last_name))) as full_name_ws
+FROM new_customers;
+
+
+SELECT
+    first_name || ' ' || last_name              AS full_name,   -- NULL if last_name is NULL
+    CONCAT(first_name, ' ', last_name)          AS full_name2,  -- NULLs are treated as ''
+    CONCAT_WS(', ', city, 'Nigeria')            AS location     -- 'Lagos, Nigeria'
+FROM customers;
+
+-- Extracting Parts of a string: LEFT, RIGHT, SUBSTRING, SUBSTR
+SELECT 
+    city,
+    LEFT(city, 3) as first_3,
+    RIGHT(city, 3) as last_3,
+    SUBSTRING(city, 2, 3) as middle_3,
+    SUBSTR(city, 2, 3) as middle_3_substr,
+    SUBSTRING(city FROM 2 FOR 3) AS middle_3_from
+FROM new_customers;
+
+-- Finding the position of a substring: POSITION, STRPOS
+
+SELECT 
+    city,
+    POSITION('a' IN city) as pos_a,
+    STRPOS(city, 'a') as strpos_a
+FROM new_customers;
+
+-- Replacing Text: REPLACE, TRANSLATE
+
+SELECT 
+    phone,
+    REPLACE(REPLACE(phone, '-', ''), ' ', ''),
+    TRANSLATE('12345', '143', 'ax') as translated
+FROM new_customers;
+
+-- Splitting and Joining: SPLIT_PART, STRING_TO_ARRAY, ARRAY_TO_STRING
+SELECT 
+    SPLIT_PART('2026-12-08', '-', 1) as year,
+    SPLIT_PART('2026-12-08', '-', 2) as MONTH,
+    SPLIT_PART('2026-12-08', '-', 3) as DAY;
+
+SELECT 
+   (STRING_TO_ARRAY('lagos,abuja,ibadan', ','))[1];
+
+SELECT
+    (STRING_TO_ARRAY('lagos,abuja,ibadan', ','))[2] AS second,  -- 'abuja'
+    (STRING_TO_ARRAY('lagos,abuja,ibadan', ','))[3] AS third,   -- 'ibadan'
+    (STRING_TO_ARRAY('lagos,abuja,ibadan', ','))[4] AS fourth;  -- NULL (out of range)
+
+    -- Somolu, Lagos, Nigeria
+
+SELECT
+    STRING_TO_ARRAY('lagos,abuja,ibadan', ',')          AS as_array,   -- {lagos,abuja,ibadan}
+    ARRAY_TO_STRING(ARRAY['a','b','c'], ' | ')          AS joined,     -- 'a | b | c'
+    ARRAY_TO_STRING(ARRAY[INITCAP(TRIM(first_name)), INITCAP(TRIM(last_name))], ' ')  AS full_name
+FROM new_customers;
+
+
+SELECT * FROM new_customers;
+
+-- LPAD, RPAD, REPEAT, REVERSE, FORMAT
+-- Learn how to STARTS_WITH for filtering in a where clause for string
+SELECT email
+FROM customers
+WHERE STARTS_WITH(email, 'ada');
+
+
+SELECT
+    first_name,
+    CASE
+        WHEN city = 'Lagos' THEN 'Lagos customer'
+        WHEN city IS NULL   THEN 'Unknown location'
+        ELSE 'Other city'
+    END AS segment
+FROM new_customers;
+
+-- COALESCE, CAST, NULLIF, GREATEST, LEAST, 
+
+-- WINDOW FUNCTIONS, SUBQUERY AND CTE, VIEWS.
